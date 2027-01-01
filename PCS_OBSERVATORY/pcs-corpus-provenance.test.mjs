@@ -3,24 +3,50 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 import { corpusProvenance, verifyProvenance, COMMIT_AUTHORITY } from "./pcs-corpus-provenance.mjs";
 
-const CORPUS = join(process.env.HOME, "公式/physics-mathematics-corpus");
+// Use the same configurable corpus root as canonical-formula-loader.mjs.
+const CORPUS = resolve(process.env.PCS_CORPUS_ROOT || join(process.env.HOME, "公式/physics-mathematics-corpus"));
 const INPUTS = [
   join(CORPUS, "canonical_v2/formulas/formulas.jsonl"),
   join(CORPUS, "13_FORMULAS/canonical_formulas.jsonl"),
 ];
 
-test("來源 commit 取自語料庫,不是執行腳本的工作區", () => {
-  const p = corpusProvenance(CORPUS, INPUTS);
-  const here = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+test("來源 commit 取自語料庫,不是執行腳本的工作區", (t) => {
+  // Two real, deliberately different Git repos. The subprocess actually runs
+  // from the caller repo; the external-corpus integration gate below is retained.
+  const temp = mkdtempSync(join(tmpdir(), "pcs-commit-authority-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const createRepo = (name, contents) => {
+    const root = join(temp, name);
+    mkdirSync(root);
+    const git = (...args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+    git("init", "-q");
+    git("config", "user.email", "t@example.com");
+    git("config", "user.name", "PCS test fixture");
+    const file = join(root, "input.jsonl");
+    writeFileSync(file, contents);
+    git("add", "input.jsonl");
+    git("commit", "-qm", name);
+    return { root, file, commit: git("rev-parse", "HEAD") };
+  };
+  const corpus = createRepo("corpus-fixture", '{"corpus":1}\n');
+  const caller = createRepo("caller-fixture", '{"caller":1}\n');
+  const script = `import { corpusProvenance } from ${JSON.stringify(new URL("./pcs-corpus-provenance.mjs", import.meta.url).href)};
+    console.log(JSON.stringify(corpusProvenance(process.argv[1], [process.argv[2]])));`;
+  const p = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script, corpus.root, corpus.file], { cwd: caller.root, encoding: "utf8" }));
   assert.match(p.corpus_commit, /^[0-9a-f]{40}$/);
-  assert.notEqual(p.corpus_commit, here, "記了 Observatory 的 HEAD,那跟輸入沒有關係");
+  assert.notEqual(p.corpus_commit, caller.commit, "記了 Observatory 的 HEAD,那跟輸入沒有關係");
+  assert.equal(p.corpus_commit, corpus.commit);
+  assert.equal(p.commit_authority, COMMIT_AUTHORITY.AUTHORITATIVE);
+  assert.equal(p.working_tree_dirty, false);
+  assert.equal(p.inputs[0].sha256, createHash("sha256").update(readFileSync(corpus.file)).digest("hex"));
 });
 
 test("髒的工作區讓 commit 失去權威,而不是被默默採用", () => {
@@ -80,7 +106,22 @@ test("真實語料庫的來源紀錄現在就驗得過", () => {
   assert.equal(v.ok, true, JSON.stringify(v.problems));
   assert.equal(v.checked, 2);
   assert.equal(p.inputs.length, 2);
-  for (const i of p.inputs) assert.match(i.sha256, /^[0-9a-f]{64}$/);
+  for (const i of p.inputs) {
+    assert.match(i.sha256, /^[0-9a-f]{64}$/);
+    const bytes = readFileSync(join(CORPUS, i.path));
+    assert.ok(bytes.length > 0, `empty external corpus input: ${i.path}`);
+    assert.equal(i.bytes, bytes.length);
+    assert.equal(i.sha256, createHash("sha256").update(bytes).digest("hex"));
+    for (const line of bytes.toString("utf8").split(/\r?\n/).filter(line => line.trim())) assert.doesNotThrow(() => JSON.parse(line));
+  }
+  // A verified download without .git is a source snapshot, not an authoritative
+  // local Git checkout. Never manufacture a commit to make this test pass.
+  if (p.corpus_commit === null) {
+    assert.equal(p.commit_authority, COMMIT_AUTHORITY.UNAVAILABLE_NOT_A_REPOSITORY);
+    assert.equal(p.working_tree_dirty, null);
+  } else {
+    assert.equal(p.corpus_commit, execFileSync("git", ["-C", CORPUS, "rev-parse", "HEAD"], { encoding: "utf8" }).trim());
+  }
 });
 
 test("產生器會把來源紀錄寫進 manifest", () => {

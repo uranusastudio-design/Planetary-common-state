@@ -26,7 +26,7 @@ const opNode = (id, operator) => node({
 function sampleHistory(prov = userProv()) {
   let h = startHistory({ word: ["Z", "X"], prov });
   h = step(h, "PAULI.ZX_TO_XZ");
-  h = step(h, "JAFFE_LIU.BRAID");
+  h = step(h, "JAFFE_LIU.BRAID_1STRING");
   return h;
 }
 const sampleDoc = (prov = userProv()) => {
@@ -625,12 +625,22 @@ test("every transformation records where it applied and under what conditions", 
 });
 
 test("a rejected transformation also records where it was tried", () => {
-  const h = step(startHistory({ word: ["X", "Z"], prov: userProv() }), "JAFFE_LIU.BRAID", { at: 0 });
+  const h = step(startHistory({ word: ["X", "Z"], prov: userProv() }), "JAFFE_LIU.BRAID_1STRING", { at: 0 });
   const doc = exportDocument({ expression: "XZ", prov: userProv(), history: h, summary: historySummary(h) });
   assert.equal(doc.transformations[0].operationStatus, OPERATION_STATUS.REJECTED);
   assert.equal(doc.transformations[0].at, 0);
   assert.equal(doc.transformations[0].reasonCode, "RULE_BLOCKED");
   assert.equal(doc.transformations[0].ruleProvenance, null);
+});
+
+test("retired braid rule ID is rejected as unknown, not silently mapped", () => {
+  const h = step(startHistory({ word: ["X", "Z"], prov: userProv() }), "JAFFE_LIU.BRAID", { at: 0 });
+  const doc = exportDocument({ expression: "XZ", prov: userProv(), history: h, summary: historySummary(h) });
+  assert.equal(doc.transformations[0].operationStatus, OPERATION_STATUS.REJECTED);
+  assert.equal(doc.transformations[0].at, 0);
+  assert.equal(doc.transformations[0].reasonCode, "UNKNOWN_RULE");
+  assert.equal(doc.transformations[0].ruleProvenance, null);
+  assert.deepEqual(historySummary(h).current, ["X", "Z"]);
 });
 
 /* ---------------- different legal paths, consistent algebra ---------------- */

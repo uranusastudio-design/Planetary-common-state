@@ -62,8 +62,32 @@ test("the 4,079-voxel watershed remains a model-defined region, never galaxies",
 
 test("UI fails closed for missing geometry, uncertainty, and unsupported time evolution",()=>{
  for(const text of ["full wall / filament / void geometry UNAVAILABLE","temporal evolution UNAVAILABLE","covariance UNKNOWN","28,436 Phase 2 marks were rendered primitives, not independent celestial objects"] )assert.ok(manager.includes(text),text);
- assert.match(manager,/staticReference=scaleContext==="local-cosmic-web"/);
- assert.match(manager,/slider\.disabled=staticReference/);
+ // Exercise the actual control function and its registered event handlers.
+ const start=manager.indexOf("  function updateEvolutionControls(){"),end=manager.indexOf("  function setSolarEpoch(",start);
+ assert.ok(start>=0&&end>start,"temporal control implementation is present");
+ const handler=manager.split("\n").find(line=>line.includes('q("[data-ds-time-scrubber]").addEventListener("input"'));
+ assert.ok(handler,"time scrubber and reset handlers are present");
+ const controls=new Map(),q=selector=>{
+  if(!controls.has(selector))controls.set(selector,{setAttribute(){},addEventListener(type,fn){this[type]=fn;}});
+  return controls.get(selector);
+ };
+ const calls=[],epoch=new Date("2025-01-01T00:00:00Z"),sandbox={q,scaleContext:"solar",global:{},Evolution:{authoritativeDomain:()=>({start:"2000-01-01",end:"2050-01-01"})},displayEpoch:()=>epoch,TEMPORAL_EVOLUTION_COPY:{en:{scientific:"Scientific",heading:"Time",reset:"Reset",reference:"Reference"}},evolutionReferenceEpoch:epoch,paused:false,setSolarEpoch:(...args)=>calls.push(args),updatePositions(){},translate(){}};
+ vm.createContext(sandbox);vm.runInContext(manager.slice(start,end)+"\n"+handler,sandbox);
+ const slider=q("[data-ds-time-scrubber]"),reset=q("[data-ds-reference-reset]"),mode=q("[data-ds-temporal-mode]"),reference=q("[data-ds-reference-epoch]");
+ for(const scale of ["solar","local-cosmic-web","cosmic-web","observable-universe","nearby","milky-way","local-group","galaxy-groups","virgo-cluster"]){
+  sandbox.scaleContext=scale;sandbox.paused=false;calls.length=0;
+  vm.runInContext("updateEvolutionControls()",sandbox);
+  assert.equal(slider.disabled,scale!=="solar",scale);
+  assert.equal(reset.disabled,scale!=="solar",scale);
+  // Call handlers directly even when disabled: bypassing the UI must not advance time.
+  slider.input({target:{value:String(epoch.getTime())}});reset.click();
+  assert.equal(calls.length,scale==="solar"?2:0,scale);
+  assert.equal(sandbox.paused,scale==="solar",scale);
+  if(scale==="solar")assert.match(mode.textContent,/EVOLVED.*EPHEMERIS_PROPAGATED/);
+  else if(scale==="nearby")assert.match(mode.textContent,/CATALOG REFERENCE.*ASTROMETRIC COMPARISON/);
+  else if(scale==="milky-way")assert.match(mode.textContent,/CATALOG REFERENCE.*GALACTIC MODEL/);
+  else {assert.match(mode.textContent,/STATIC_REFERENCE.*TEMPORAL_EVOLUTION_UNAVAILABLE/);assert.match(reference.textContent,/SOURCE (EPOCHS|SNAPSHOTS)/);}
+ }
  assert.match(cardCode,/UNKNOWN — source covariance not available in this runtime asset/);
  assert.match(cardCode,/canonical \$\{canonical\.join/);
  assert.doesNotMatch(layerCode,/sphere|ellipsoid|Math\.random|requestAnimationFrame|new Cesium\.Viewer/);

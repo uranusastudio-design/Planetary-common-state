@@ -48,7 +48,51 @@ test("distance quality distinguishes model, unresolved literature and unknown", 
   assert.equal(count(record => !Number.isFinite(record.distanceKpc)), 74);
   assert.equal(contract.distanceQuality.independentlySupportedPhysicalFocus, 0);
   assert.match(text("./deep-space.js"), /positionFidelity!==CompactSpatial\.FIDELITY\.MODEL_DERIVED/);
-  assert.match(text("./deep-space.js"), /record\.positionFidelity!=="POSITION_3D_MODEL_DERIVED"/);
+});
+
+test("canonical physical focus requires independently supported geometry, never just a runtime marker", async () => {
+  const src = text("./deep-space.js");
+  const start = src.indexOf("  async function selectCanonical(record)"), end = src.indexOf("  function renderCanonicalChoices(", start);
+  assert.ok(start >= 0 && end > start, "canonical focus implementation exists");
+  const controls = new Map();
+  const q = selector => {
+    if (!controls.has(selector)) controls.set(selector, { messages: [], append(message) { this.messages.push(message); } });
+    return controls.get(selector);
+  };
+  const calls = [];
+  const sandbox = { q, global: { PCSCanonicalCatalogLayer: { validSky: r => Number.isFinite(r.raDeg) && Number.isFinite(r.decDeg) } }, scaleContext: "milky-way", active: true, canonicalSelected: null, ObjectCard: { canonical: r => r }, showObjectCard: r => calls.push(["card", r.pcsObjectId]), canonicalCatalogLayer: { locate: r => calls.push(["sky", r.pcsObjectId]) }, focusSelectedObject: () => calls.push(["focus"]), enterMilkyWay: async () => {}, milkyWayCatalog: { search: () => null }, milkyWayLayer: { searchNearby: () => null }, selectPhase3: () => {}, canonicalPoint: () => null, dataSource: { entities: { getById: () => ({ id: "existing-marker" }) } } };
+  vm.createContext(sandbox);
+  vm.runInContext(src.slice(start, end), sandbox);
+  const focus = q("[data-object-card-focus]"), sky = q("[data-object-card-sky]"), status = q("[data-ds-routing-search-status]");
+  const run = async (positionFidelity, focusCapability, marker, hasSky = true, runtimeMarker = false) => {
+    calls.length = 0; status.messages.length = 0;
+    sandbox.dataSource.entities.getById = () => marker ? { id: "existing-marker" } : null;
+    sandbox.milkyWayCatalog.search = () => runtimeMarker ? { id: "runtime-marker" } : null;
+    const record = { pcsObjectId: "test:source", canonicalName: "fixture source", physicalScale: runtimeMarker ? "MILKY_WAY" : null, positionFidelity, focusCapability, raDeg: hasSky ? 180 : null, decDeg: hasSky ? 0 : null };
+    assert.equal(await sandbox.selectCanonical(record), record);
+    assert.equal(sky.hidden, !hasSky);
+    assert.equal(calls.some(c => c[0] === "sky"), hasSky);
+    assert.ok(calls.some(c => c[0] === "card"));
+    return calls.some(c => c[0] === "focus");
+  };
+  for (const fidelity of ["POSITION_3D_MODEL_DERIVED", "POSITION_ANGULAR_ONLY"]) {
+    assert.equal(await run(fidelity, "FOCUS_READY", true), false);
+    assert.equal(focus.disabled, true);
+    assert.match(focus.title, /independent physical/);
+    assert.match(status.messages.join(""), /physical focus unavailable/);
+    assert.equal(await run(fidelity, "FOCUS_READY", false, true, true), false);
+    assert.equal(focus.disabled, true);
+  }
+  assert.equal(await run("OBSERVATION_DERIVED", "FOCUS_READY", false), false);
+  assert.equal(focus.disabled, true);
+  assert.equal(await run("OBSERVATION_DERIVED", "FOCUS_DATA_NOT_YET_DEPLOYED", true), false);
+  assert.equal(focus.disabled, true);
+  assert.equal(await run("POSITION_ANGULAR_ONLY", "FOCUS_DATA_NOT_YET_DEPLOYED", false, false), false);
+  assert.equal(focus.disabled, true);
+  assert.match(status.messages.join(""), /Position unavailable/);
+  assert.equal(await run("OBSERVATION_DERIVED", "FOCUS_READY", true), true);
+  assert.equal(focus.disabled, false);
+  assert.equal(focus.title, "Focus canonical object");
 });
 
 test("routing and HEASARC Phase 3D behavior remain stable", () => {
