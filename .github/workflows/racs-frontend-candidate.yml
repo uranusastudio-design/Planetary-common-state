@@ -1,0 +1,49 @@
+name: RACS frontend candidate regression (no deploy)
+on:
+  push:
+    branches: [pcs/ds-south-06d-20270102]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: RACS observation contract and frozen Cartography
+        run: |
+          node --check PCS_OBSERVATORY/experimental/telescope-observations/racs-low2/atlas.js
+          node --test PCS_OBSERVATORY/racs-low2-observation.test.mjs
+          python scripts/verify-cartography-freeze.py
+      - name: Compare exact candidate and baseline full Observatory regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_tests(){
+            (cd PCS_OBSERVATORY; node --test --test-reporter=tap *.test.js *.test.mjs *.test.cjs) > "$1" 2>&1 || true
+            grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo) ' "$1" | tail -7
+          }
+          run_tests /tmp/racs-candidate.log
+          git checkout --detach 83914f7dae26394505b7dd46d39bb9f61cd548a2
+          run_tests /tmp/racs-baseline.log
+          python - <<'PY'
+          import re, pathlib, collections
+          def stats(path):
+              log=pathlib.Path(path).read_text()
+              counts={k:int(v) for k,v in re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)$',log,re.M)}
+              assert counts.get('tests',0)>1000 and counts.get('cancelled')==0,counts
+              failed=collections.Counter(re.findall(r'^not ok \d+ - (.*)$',log,re.M))
+              return counts,failed
+          base,b=stats('/tmp/racs-baseline.log')
+          candidate,c=stats('/tmp/racs-candidate.log')
+          print('Baseline:',base,'Candidate:',candidate)
+          print('Baseline failures:',dict(b),'Candidate failures:',dict(c))
+          assert not c-b, 'New regression failures: '+str(c-b)
+          assert candidate['tests']>=base['tests']+3
+          assert candidate['pass']>=base['pass']+3
+          print('No added regression failures; RACS tests counted.')
+          PY
