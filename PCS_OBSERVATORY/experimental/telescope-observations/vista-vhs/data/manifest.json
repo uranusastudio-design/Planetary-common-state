@@ -1,0 +1,286 @@
+{
+  "version": "VISTA VHS DR5 v3",
+  "sourceTable": "safcat.VHS_CAT_V3",
+  "endpoint": "https://archive.eso.org/tap_cat/sync",
+  "retrievedDate": "2027-01-02",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "policy": "https://archive.eso.org/cms/eso-data-access-policy.html",
+  "catalogue": "https://www.eso.org/qi/catalog/show/290",
+  "doi": "https://doi.org/10.18727/archive/57",
+  "sourceRecords": 1374207485,
+  "sourceColumns": 151,
+  "columns": [
+    "SOURCENAME",
+    "SOURCEID",
+    "RA2000",
+    "DEC2000",
+    "MERGEDCLASS",
+    "PRIMARY_SOURCE",
+    "YAPERMAG3",
+    "YAPERMAG3ERR",
+    "YMJD",
+    "YERRBITS",
+    "YPPERRBITS",
+    "JAPERMAG3",
+    "JAPERMAG3ERR",
+    "JMJD",
+    "JERRBITS",
+    "JPPERRBITS",
+    "HAPERMAG3",
+    "HAPERMAG3ERR",
+    "HMJD",
+    "HERRBITS",
+    "HPPERRBITS",
+    "KSAPERMAG3",
+    "KSAPERMAG3ERR",
+    "KSMJD",
+    "KSERRBITS",
+    "KSPPERRBITS"
+  ],
+  "fields": [
+    {
+      "key": "field_m83",
+      "label": "M83 vicinity",
+      "ra": 204.25,
+      "dec": -29.86,
+      "radius": 0.05,
+      "count": 6605,
+      "returned": 6605
+    },
+    {
+      "key": "field_m83_east",
+      "label": "M83 east",
+      "ra": 204.45,
+      "dec": -29.86,
+      "radius": 0.05,
+      "count": 653,
+      "returned": 653
+    },
+    {
+      "key": "field_des",
+      "label": "Southern field",
+      "ra": 30,
+      "dec": -50,
+      "radius": 0.05,
+      "count": 108,
+      "returned": 108
+    },
+    {
+      "key": "field_south",
+      "label": "No-row control",
+      "ra": 10,
+      "dec": -30,
+      "radius": 0.05,
+      "count": 0,
+      "returned": 0
+    }
+  ],
+  "rowCount": 7366,
+  "classCounts": {
+    "-2.0": 565,
+    "1.0": 5204,
+    "-1.0": 1355,
+    "0.0": 198,
+    "-3.0": 44
+  },
+  "nullCounts": {
+    "YAPERMAG3": 2466,
+    "YAPERMAG3ERR": 2466,
+    "YMJD": 2444,
+    "YERRBITS": 2442,
+    "YPPERRBITS": 0,
+    "JAPERMAG3": 2294,
+    "JAPERMAG3ERR": 2294,
+    "JMJD": 2279,
+    "JERRBITS": 2277,
+    "JPPERRBITS": 0,
+    "HAPERMAG3": 7279,
+    "HAPERMAG3ERR": 7279,
+    "HMJD": 7279,
+    "HERRBITS": 7279,
+    "HPPERRBITS": 0,
+    "KSAPERMAG3": 3564,
+    "KSAPERMAG3ERR": 3564,
+    "KSMJD": 3566,
+    "KSERRBITS": 3564,
+    "KSPPERRBITS": 0
+  },
+  "sourceSHA256": {
+    "field_des.adql": "bae53608e2517448211bfadf6bcde693a5ff69ea4dd6da66c19d731039e904d2",
+    "field_des.csv": "88a92ff92559d8e92a3ac3ea2703e05ad38536768d42dffc12dcf85392d331de",
+    "field_des_count.adql": "76178904f9c20fa70cee4ead55c7bf8e5da00c3a73f4b128f9bd7214212aad91",
+    "field_des_count.csv": "bb6c88ac788cd56484d41a24b75d79acc8960c825f53db1931459e5db576be1b",
+    "field_m83.adql": "8134a1c034da3dbca5cf3365fb1cbfe5de893e8777e29d61b06083de21c6b701",
+    "field_m83.csv": "02fb829c7428cf69d55d2858357a1b95c9e33f6679ca10abc2890b07a58b9ddd",
+    "field_m83_count.adql": "9c192bd31e56053dcafe86e0a62f9d3cd923897aee8b3f11018075f8e2c74444",
+    "field_m83_count.csv": "b87740e1c4e80de70ef7748fa1816cddfd674e43c7e546851e1d1f12fd8e3aae",
+    "field_m83_east.adql": "b200f3cda380a206e44348a021e30cf960faff8d4dc5364c0487a23cc7f2949c",
+    "field_m83_east.csv": "fa4111760ac3652f32d7fe4a33b273a6a4596f125f3407a60b60ae870de8ed46",
+    "field_m83_east_count.adql": "31677711148011fccde393158b7f826696ee42f296bdc2c9f42c126f8035b108",
+    "field_m83_east_count.csv": "4a211a581b2c37362a84aa5fcc8112d0ae1ba8097f3803a954d5e5b67c6c7c48",
+    "field_south.adql": "b80069facc187c8c311eae6ae4bfd285479a9b2cb8d382f6f51ae31a9fc5e3af",
+    "field_south.csv": "2f5c43f52c1b2f991fa0fdc2ec8d07bbf9ae91b1ce234d21825e07010bf8de73",
+    "field_south_count.adql": "dd8b9fb9eb01e91c327c7c302d6754e8aa5f14e055cfff78d8428fd75366f790",
+    "field_south_count.csv": "231e399b7c87c42bdfa9121cd3d2a42a6b55c7d0719667e2315601a1df172e2d",
+    "schema.adql": "2722943187147976e5dd55ed92462557bf98c2c2bff387174720ce641d8e6612",
+    "schema.csv": "66d4480456d9e87e22e8a7206bcb7b9e6a9e3720a388b7e304f989593871a87d"
+  },
+  "schema": [
+    {
+      "column_name": "SOURCENAME",
+      "datatype": "char",
+      "unit": " ",
+      "description": "Source name in IAU convention"
+    },
+    {
+      "column_name": "SOURCEID",
+      "datatype": "long",
+      "unit": " ",
+      "description": "UID of this merged detection as assigned by merge algorithm"
+    },
+    {
+      "column_name": "RA2000",
+      "datatype": "double",
+      "unit": "deg",
+      "description": "Celestial Right Ascension"
+    },
+    {
+      "column_name": "DEC2000",
+      "datatype": "double",
+      "unit": "deg",
+      "description": "Celestial Declination"
+    },
+    {
+      "column_name": "MERGEDCLASS",
+      "datatype": "short",
+      "unit": " ",
+      "description": "Class flag,1|0|-1|-2|-3|-9=gal|noise|star|probStar|probGal|saturated"
+    },
+    {
+      "column_name": "PRIMARY_SOURCE",
+      "datatype": "double",
+      "unit": " ",
+      "description": "Flag indicates primary sources (=1), otherwise (=0)"
+    },
+    {
+      "column_name": "YAPERMAG3",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Default point source Y aperture corrected mag (2.0 arcsec diam)"
+    },
+    {
+      "column_name": "YAPERMAG3ERR",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Error in default point/extended source Y mag"
+    },
+    {
+      "column_name": "YMJD",
+      "datatype": "double",
+      "unit": "d",
+      "description": "Modified Julian Day in Y band"
+    },
+    {
+      "column_name": "YERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "processing warning/error bitwise flags in Y"
+    },
+    {
+      "column_name": "YPPERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "additional WFAU post-processing error bits in Y"
+    },
+    {
+      "column_name": "JAPERMAG3",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Default point source J aperture corrected mag (2.0 arcsec diam)"
+    },
+    {
+      "column_name": "JAPERMAG3ERR",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Error in default point/extended source J mag"
+    },
+    {
+      "column_name": "JMJD",
+      "datatype": "double",
+      "unit": "d",
+      "description": "Modified Julian Day in J band"
+    },
+    {
+      "column_name": "JERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "processing warning/error bitwise flags in J"
+    },
+    {
+      "column_name": "JPPERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "additional WFAU post-processing error bits in J"
+    },
+    {
+      "column_name": "HAPERMAG3",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Default point source H aperture corrected mag (2.0 arcsec diam)"
+    },
+    {
+      "column_name": "HAPERMAG3ERR",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Error in default point/extended source H mag"
+    },
+    {
+      "column_name": "HMJD",
+      "datatype": "double",
+      "unit": "d",
+      "description": "Modified Julian Day in H band"
+    },
+    {
+      "column_name": "HERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "processing warning/error bitwise flags in H"
+    },
+    {
+      "column_name": "HPPERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "additional WFAU post-processing error bits in H"
+    },
+    {
+      "column_name": "KSAPERMAG3",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Default point source Ks aperture corrected mag (2.0 arcsec diam)"
+    },
+    {
+      "column_name": "KSAPERMAG3ERR",
+      "datatype": "float",
+      "unit": "mag",
+      "description": "Error in default point/extended source Ks mag"
+    },
+    {
+      "column_name": "KSMJD",
+      "datatype": "double",
+      "unit": "d",
+      "description": "Modified Julian Day in Ks band"
+    },
+    {
+      "column_name": "KSERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "processing warning/error bitwise flags in Ks"
+    },
+    {
+      "column_name": "KSPPERRBITS",
+      "datatype": "int",
+      "unit": " ",
+      "description": "additional WFAU post-processing error bits in Ks"
+    }
+  ]
+}

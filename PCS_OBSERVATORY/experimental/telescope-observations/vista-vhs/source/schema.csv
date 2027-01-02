@@ -1,0 +1,152 @@
+column_name,datatype,unit,description
+SOURCENAME,char," ",Source name in IAU convention
+SOURCEID,long," ",UID of this merged detection as assigned by merge algorithm
+CUEVENTID,int," ",UID of curation event giving rise to this record
+FRAMESETID,long," ",UID of the set of frames that this merged source comes from
+RA2000,double,deg,Celestial Right Ascension
+DEC2000,double,deg,Celestial Declination
+L,double,deg,Galactic longitude
+B,double,deg,Galactic latitude
+LAMBDA,double,deg,SDSS system spherical co-ordinate 1
+ETA,double,deg,SDSS system spherical co-ordinate 2
+PRIORSEC,long," ",Seam code for a unique (=0) or duplicated (!=0) source
+YMJPNT,float,mag,Point source colour Y-J (using aperMag3)
+YMJPNTERR,float,mag,Error on point source colour Y-J
+JMHPNT,float,mag,Point source colour J-H (using aperMag3)
+JMHPNTERR,float,mag,Error on point source colour J-H
+HMKSPNT,float,mag,Point source colour H-Ks (using aperMag3)
+HMKSPNTERR,float,mag,Error on point source colour H-Ks
+JMKSPNT,float,mag,Point source colour J-Ks (using aperMag3)
+JMKSPNTERR,float,mag,Error on point source colour J-Ks
+YMJEXT,float,mag,Extended source colour Y-J (using aperMagNoAperCorr3)
+YMJEXTERR,float,mag,Error on extended source colour Y-J
+JMHEXT,float,mag,Extended source colour J-H (using aperMagNoAperCorr3)
+JMHEXTERR,float,mag,Error on extended source colour J-H
+HMKSEXT,float,mag,Extended source colour H-Ks (using aperMagNoAperCorr3)
+HMKSEXTERR,float,mag,Error on extended source colour H-Ks
+JMKSEXT,float,mag,Extended source colour J-Ks (using aperMagNoAperCorr3)
+JMKSEXTERR,float,mag,Error on extended source colour J-Ks
+MERGEDCLASSSTAT,float," ","Merged N(0,1) stellarness-of-profile statistic"
+MERGEDCLASS,short," ","Class flag,1|0|-1|-2|-3|-9=gal|noise|star|probStar|probGal|saturated"
+PSTAR,float," ",Probability that the source is a star
+PGALAXY,float," ",Probability that the source is a galaxy
+PNOISE,float," ",Probability that the source is noise
+PSATURATED,float," ",Probability that the source is saturated
+EBV,float,mag,The galactic dust extinction value measured from the Schlegel maps
+AY,float,mag,The galactic extinction correction in the Y band
+AJ,float,mag,The galactic extinction correction in the J band
+AH,float,mag,The galactic extinction correction in the H band
+AKS,float,mag,The galactic extinction correction in the Ks band
+YMJD,double,d,Modified Julian Day in Y band
+YPETROMAG,float,mag,Extended source Y mag (Petrosian)
+YPETROMAGERR,float,mag,Error in extended source Y mag (Petrosian)
+YPSFMAG,float,mag,Point source profile-fitted Y mag
+YPSFMAGERR,float,mag,Error in point source profile-fitted Y mag
+YSERMAG2D,float,mag,Extended source Y mag (profile-fitted)
+YSERMAG2DERR,float,mag,Error in extended source Y mag (profile-fitted)
+YAPERMAG3,float,mag,Default point source Y aperture corrected mag (2.0 arcsec diam)
+YAPERMAG3ERR,float,mag,Error in default point/extended source Y mag
+YAPERMAG4,float,mag,Point source Y aperture corrected mag (2.8 arcsec aperture diam)
+YAPERMAG4ERR,float,mag,Error in point/extended source Y mag (2.8 arcsec aperture diam)
+YAPERMAG6,float,mag,Point source Y aperture corrected mag (5.7 arcsec aperture diam)
+YAPERMAG6ERR,float,mag,Error in point/extended source Y mag (5.7 arcsec aperture diam)
+YAPERMAGNOAPERCORR3,float,mag,Default extended source Y aperture mag (2.0 arcsec diam)
+YAPERMAGNOAPERCORR4,float,mag,Extended source Y aperture mag (2.8 arcsec aperture diameter)
+YAPERMAGNOAPERCORR6,float,mag,Extended source Y aperture mag (5.7 arcsec aperture diameter)
+YHLCORSMJRADAS,float,arcsec,"Seeing corrected half-light, semi-major axis in Y band"
+YGAUSIG,float,pixel,RMS of axes of ellipse fit in Y
+YELL,float," ","1-b/a, where a/b=semi-major/minor axes in Y"
+YPA,float,deg,ellipse fit celestial orientation in Y
+YERRBITS,int," ",processing warning/error bitwise flags in Y
+YAVERAGECONF,float," ",average confidence in 2 arcsec diam default aperture 3 Y
+YCLASS,short," ",discrete image classification flag in Y
+YCLASSSTAT,float," ","N(0,1) stellarness-of-profile statistic in Y"
+YPPERRBITS,int," ",additional WFAU post-processing error bits in Y
+YSEQNUM,int," ",the running number of the Y detection
+YXI,float,arcsec,Offset of Y detection from master position (+east/-west)
+YETA,float,arcsec,Offset of Y detection from master position (+north/-south)
+JMJD,double,d,Modified Julian Day in J band
+JPETROMAG,float,mag,Extended source J mag (Petrosian)
+JPETROMAGERR,float,mag,Error in extended source J mag (Petrosian)
+JPSFMAG,float,mag,Point source profile-fitted J mag
+JPSFMAGERR,float,mag,Error in point source profile-fitted J mag
+JSERMAG2D,float,mag,Extended source J mag (profile-fitted)
+JSERMAG2DERR,float,mag,Error in extended source J mag (profile-fitted)
+JAPERMAG3,float,mag,Default point source J aperture corrected mag (2.0 arcsec diam)
+JAPERMAG3ERR,float,mag,Error in default point/extended source J mag
+JAPERMAG4,float,mag,Point source J aperture corrected mag (2.8 arcsec aperture diam)
+JAPERMAG4ERR,float,mag,Error in point/extended source J mag (2.8 arcsec aperture diam)
+JAPERMAG6,float,mag,Point source J aperture corrected mag (5.7 arcsec aperture diam)
+JAPERMAG6ERR,float,mag,Error in point/extended source J mag (5.7 arcsec aperture diam)
+JAPERMAGNOAPERCORR3,float,mag,Default extended source J aperture mag (2.0 arcsec diam)
+JAPERMAGNOAPERCORR4,float,mag,Extended source J aperture mag (2.8 arcsec aperture diameter)
+JAPERMAGNOAPERCORR6,float,mag,Extended source J aperture mag (5.7 arcsec aperture diameter)
+JHLCORSMJRADAS,float,arcsec,"Seeing corrected half-light, semi-major axis in J band"
+JGAUSIG,float,pixel,RMS of axes of ellipse fit in J
+JELL,float," ","1-b/a, where a/b=semi-major/minor axes in J"
+JPA,float,deg,ellipse fit celestial orientation in J
+JERRBITS,int," ",processing warning/error bitwise flags in J
+JAVERAGECONF,float," ",average confidence in 2 arcsec diam default aperture 3 J
+JCLASS,short," ",discrete image classification flag in J
+JCLASSSTAT,float," ","N(0,1) stellarness-of-profile statistic in J"
+JPPERRBITS,int," ",additional WFAU post-processing error bits in J
+JSEQNUM,int," ",the running number of the J detection
+JXI,float,arcsec,Offset of J detection from master position (+east/-west)
+JETA,float,arcsec,Offset of J detection from master position (+north/-south)
+HMJD,double,d,Modified Julian Day in H band
+HPETROMAG,float,mag,Extended source H mag (Petrosian)
+HPETROMAGERR,float,mag,Error in extended source H mag (Petrosian)
+HPSFMAG,float,mag,Point source profile-fitted H mag
+HPSFMAGERR,float,mag,Error in point source profile-fitted H mag
+HSERMAG2D,float,mag,Extended source H mag (profile-fitted)
+HSERMAG2DERR,float,mag,Error in extended source H mag (profile-fitted)
+HAPERMAG3,float,mag,Default point source H aperture corrected mag (2.0 arcsec diam)
+HAPERMAG3ERR,float,mag,Error in default point/extended source H mag
+HAPERMAG4,float,mag,Point source H aperture corrected mag (2.8 arcsec aperture diam)
+HAPERMAG4ERR,float,mag,Error in point/extended source H mag (2.8 arcsec aperture diam)
+HAPERMAG6,float,mag,Point source H aperture corrected mag (5.7 arcsec aperture diam)
+HAPERMAG6ERR,float,mag,Error in point/extended source H mag (5.7 arcsec aperture diam)
+HAPERMAGNOAPERCORR3,float,mag,Default extended source H aperture mag (2.0 arcsec diam)
+HAPERMAGNOAPERCORR4,float,mag,Extended source H aperture mag (2.8 arcsec aperture diameter)
+HAPERMAGNOAPERCORR6,float,mag,Extended source H aperture mag (5.7 arcsec aperture diameter)
+HHLCORSMJRADAS,float,arcsec,"Seeing corrected half-light, semi-major axis in H band"
+HGAUSIG,float,pixel,RMS of axes of ellipse fit in H
+HELL,float," ","1-b/a, where a/b=semi-major/minor axes in H"
+HPA,float,deg,ellipse fit celestial orientation in H
+HERRBITS,int," ",processing warning/error bitwise flags in H
+HAVERAGECONF,float," ",average confidence in 2 arcsec diam default aperture 3 H
+HCLASS,short," ",discrete image classification flag in H
+HCLASSSTAT,float," ","N(0,1) stellarness-of-profile statistic in H"
+HPPERRBITS,int," ",additional WFAU post-processing error bits in H
+HSEQNUM,int," ",the running number of the H detection
+HXI,float,arcsec,Offset of H detection from master position (+east/-west)
+HETA,float,arcsec,Offset of H detection from master position (+north/-south)
+KSMJD,double,d,Modified Julian Day in Ks band
+KSPETROMAG,float,mag,Extended source Ks mag (Petrosian)
+KSPETROMAGERR,float,mag,Error in extended source Ks mag (Petrosian)
+KSPSFMAG,float,mag,Point source profile-fitted Ks mag
+KSPSFMAGERR,float,mag,Error in point source profile-fitted Ks mag
+KSSERMAG2D,float,mag,Extended source Ks mag (profile-fitted)
+KSSERMAG2DERR,float,mag,Error in extended source Ks mag (profile-fitted)
+KSAPERMAG3,float,mag,Default point source Ks aperture corrected mag (2.0 arcsec diam)
+KSAPERMAG3ERR,float,mag,Error in default point/extended source Ks mag
+KSAPERMAG4,float,mag,Point source Ks aperture corrected mag (2.8 arcsec aperture diam)
+KSAPERMAG4ERR,float,mag,Error in point/extended source Ks mag (2.8 arcsec aperture diam)
+KSAPERMAG6,float,mag,Point source Ks aperture corrected mag (5.7 arcsec aperture diam)
+KSAPERMAG6ERR,float,mag,Error in point/extended source Ks mag (5.7 arcsec aperture diam)
+KSAPERMAGNOAPERCORR3,float,mag,Default extended source Ks aperture mag (2.0 arcsec diam)
+KSAPERMAGNOAPERCORR4,float,mag,Extended source Ks aperture mag (2.8 arcsec aperture diameter)
+KSAPERMAGNOAPERCORR6,float,mag,Extended source Ks aperture mag (5.7 arcsec aperture diameter)
+KSHLCORSMJRADAS,float,arcsec,"Seeing corrected half-light, semi-major axis in Ks band"
+KSGAUSIG,float,pixel,RMS of axes of ellipse fit in Ks
+KSELL,float," ","1-b/a, where a/b=semi-major/minor axes in Ks"
+KSPA,float,deg,ellipse fit celestial orientation in Ks
+KSERRBITS,int," ",processing warning/error bitwise flags in Ks
+KSAVERAGECONF,float," ",average confidence in 2 arcsec diam default aperture 3 Ks
+KSCLASS,short," ",discrete image classification flag in Ks
+KSCLASSSTAT,float," ","N(0,1) stellarness-of-profile statistic in Ks"
+KSPPERRBITS,int," ",additional WFAU post-processing error bits in Ks
+KSSEQNUM,int," ",the running number of the Ks detection
+KSXI,float,arcsec,Offset of Ks detection from master position (+east/-west)
+KSETA,float,arcsec,Offset of Ks detection from master position (+north/-south)
+PRIMARY_SOURCE,double," ","Flag indicates primary sources (=1), otherwise (=0)"
