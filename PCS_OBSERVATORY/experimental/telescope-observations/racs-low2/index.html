@@ -14,14 +14,14 @@
 <div id="cell" class="cell" aria-live="polite"><span data-t="select_cell">選取網格，查看該角座標範圍的觀測紀錄數。</span></div>
 </section>
 <section class="panel search"><h2 data-t="query">來源查詢</h2>
-<form id="query-form" hidden aria-hidden="true">
+<form id="query-form">
 <label><span data-t="catalogue">星表</span><select id="kind"><option value="source" data-t="source">Stokes I 射電源</option><option value="component" data-t="component">高斯成分</option><option value="stokes_v" data-t="stokes_v">Stokes V 檢出紀錄</option></select></label>
 <label><span data-t="mode">方式</span><select id="mode"><option value="exact" data-t="exact">精確 ID／名稱</option><option value="cone" data-t="cone">圓錐座標搜尋</option></select></label>
 <div id="exact-fields"><label><span data-t="field">欄位</span><select id="field"></select></label><label><span data-t="value">識別碼／名稱</span><input id="value" placeholder="RACS_0000+12_127" maxlength="160" autocomplete="off"></label></div>
 <div id="cone-fields" hidden><div class="coords"><label>RA (°)<input id="ra" type="number" min="0" max="359.999999" step="any" value="4.136804"></label><label>Dec (°)<input id="dec" type="number" min="-90" max="90" step="any" value="12.52185"></label></div><label><span data-t="radius">半徑（°）</span><input id="radius" type="number" min="0.000001" max="5" step="any" value="0.1"></label></div>
 <div class="actions"><button type="submit" data-t="search">搜尋</button><button id="sample" type="button" class="secondary" data-t="sample">試查實際紀錄</button></div>
 </form>
-<p id="query-state" role="status" class="note" data-t="query_ready">即時來源查詢暫停：正式服務尚無法連線至 CASDA。可選擇星圖網格查看觀測快照筆數。</p>
+<p id="query-state" role="status" class="note" data-t="query_ready">查詢 CASDA 即時星表；全天圖層為固定快照。</p>
 <p id="query-provenance" class="note" hidden></p>
 <div id="results"></div>
 </section></div>

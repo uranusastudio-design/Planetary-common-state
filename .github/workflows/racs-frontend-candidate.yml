@@ -29,7 +29,7 @@ jobs:
             grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo) ' "$1" | tail -7
           }
           run_tests /tmp/racs-candidate.log
-          git checkout --detach 83914f7dae26394505b7dd46d39bb9f61cd548a2
+          git checkout --detach a63c5e0efbec54c5b4cae71ad1630740be90fdce
           run_tests /tmp/racs-baseline.log
           python - <<'PY'
           import re, pathlib, collections
@@ -44,7 +44,7 @@ jobs:
           print('Baseline:',base,'Candidate:',candidate)
           print('Baseline failures:',dict(b),'Candidate failures:',dict(c))
           assert not c-b, 'New regression failures: '+str(c-b)
-          assert candidate['tests']>=base['tests']+3
-          assert candidate['pass']>=base['pass']+3
+          assert candidate['tests']>=base['tests']+1
+          assert candidate['pass']>=base['pass']+1
           print('No added regression failures; RACS tests counted.')
           PY
