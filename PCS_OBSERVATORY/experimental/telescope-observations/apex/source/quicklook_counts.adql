@@ -1,0 +1,1 @@
+SELECT partner,instrument,COUNT(*) AS n FROM ist.apex_quicklooks WHERE release_date < '2027-01-02' GROUP BY partner,instrument ORDER BY partner,instrument

@@ -1,0 +1,1 @@
+SELECT instrument,COUNT(*) AS nrows,COUNT(DISTINCT dp_id) AS nfiles FROM ist.apex WHERE telescope='APEX-12m' AND dp_cat='SCIENCE' AND release_date < '2027-01-02' GROUP BY instrument ORDER BY instrument

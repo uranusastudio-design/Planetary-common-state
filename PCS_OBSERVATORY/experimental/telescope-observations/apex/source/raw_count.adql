@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS n FROM dbo.raw WHERE telescope='APEX-12m' AND dp_cat='SCIENCE' AND release_date < '2027-01-02'

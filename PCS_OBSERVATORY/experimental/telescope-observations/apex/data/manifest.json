@@ -1,0 +1,214 @@
+{
+  "source": "ESO Science Archive Facility, ist.apex; dbo.raw counts, ist.apex_quicklooks counts",
+  "endpoint": "https://archive.eso.org/tap_obs/sync",
+  "retrievedUTC": "2027-01-02 UTC (2027-01-03 Asia/Taipei)",
+  "scope": "telescope='APEX-12m'; dp_cat='SCIENCE'; release_date < '2027-01-02'",
+  "license": "CC BY 4.0",
+  "licenseURL": "https://archive.eso.org/cms/eso-data-access-policy.html",
+  "archiveFiles": 232159,
+  "archiveRows": 296621,
+  "archiveInstrumentCounts": [
+    {
+      "instrument": "APEXBOL",
+      "nrows": 78370,
+      "nfiles": 73525
+    },
+    {
+      "instrument": "APEXHET",
+      "nrows": 218251,
+      "nfiles": 158634
+    }
+  ],
+  "coverage": [
+    {
+      "instrument": "APEXBOL",
+      "nrows": 78370,
+      "nfreq": 78370,
+      "nrest": 78319,
+      "nsky": 78319,
+      "nbwid": 78370,
+      "nfreqres": 78319,
+      "nchan": 78319,
+      "npols_present": 20969,
+      "nlambda_min": 0,
+      "nlambda_max": 0
+    },
+    {
+      "instrument": "APEXHET",
+      "nrows": 218251,
+      "nfreq": 218251,
+      "nrest": 108808,
+      "nsky": 94938,
+      "nbwid": 218251,
+      "nfreqres": 108808,
+      "nchan": 108808,
+      "npols_present": 109396,
+      "nlambda_min": 0,
+      "nlambda_max": 0
+    }
+  ],
+  "quicklookCount": 210299,
+  "snapshotRows": 5314,
+  "snapshotFiles": 4439,
+  "invalidCoordinateRows": 2,
+  "queryRows": {
+    "het_latest": 1000,
+    "bol_latest": 1000,
+    "het_south": 1000,
+    "bol_south": 1000,
+    "het_spectral": 1000,
+    "historical": 1000
+  },
+  "snapshotFrequencyGHz": {
+    "min": 172.0,
+    "max": 806.6518
+  },
+  "missing": {
+    "dp_id": 0,
+    "instrument": 0,
+    "febe": 0,
+    "object": 0,
+    "project_id": 0,
+    "prog_id": 0,
+    "date_obs": 0,
+    "release_date": 0,
+    "ra": 0,
+    "dec": 0,
+    "exposure": 0,
+    "dp_type": 0,
+    "dp_tech": 0,
+    "scannum": 0,
+    "line": 0,
+    "freq": 0,
+    "restfreq": 1406,
+    "skyfreq": 2406,
+    "bwid": 0,
+    "freqres": 1406,
+    "channels": 1406,
+    "npols": 2000,
+    "lambda_min": 5314,
+    "lambda_max": 5314
+  },
+  "columns": [
+    "dp_id",
+    "instrument",
+    "febe",
+    "object",
+    "project_id",
+    "prog_id",
+    "date_obs",
+    "release_date",
+    "ra",
+    "dec",
+    "exposure",
+    "dp_type",
+    "dp_tech",
+    "scannum",
+    "line",
+    "freq",
+    "restfreq",
+    "skyfreq",
+    "bwid",
+    "freqres",
+    "channels",
+    "npols",
+    "lambda_min",
+    "lambda_max"
+  ],
+  "transform": "select columns; exact selected tuple union across overlapping bounded samples; blank CSV to null; preserve all original nonempty lexical values. Invalid positions excluded from plotting only. Frequency setting, not measured flux. No uncertainty columns in selected schema; no invented values.",
+  "alternateSource": {
+    "url": "https://www.acme-astro.eu/mpifr-data-archives/",
+    "status": "MANUAL_ACCESS_AND_REDISTRIBUTION_PENDING",
+    "ingested": 0
+  },
+  "sourceFiles": {
+    "source/apex_counts.adql": {
+      "bytes": 202,
+      "sha256": "5717173e2b0367b1ba1af082a4da5af74e635c4acfccd566225894cf792464d4"
+    },
+    "source/apex_counts.csv": {
+      "bytes": 66,
+      "sha256": "0aa4c60585d539e74e9bc0d78c143a4e63c6a9753d36c75f34a28039b19ebc62"
+    },
+    "source/bol_latest.adql": {
+      "bytes": 373,
+      "sha256": "f6424b3fc46cdd957b2534d6f60a6f8548fec275cade391d526a148426aab036"
+    },
+    "source/bol_latest.csv": {
+      "bytes": 238786,
+      "sha256": "50e3dfe759179f699df94c77f931c270f922f73153a517e3bcc36866598b6b01"
+    },
+    "source/bol_south.adql": {
+      "bytes": 387,
+      "sha256": "5a529536782ffed91c1fb6da3dfb0de817a2b3a379a9996df319e68a21d7f36f"
+    },
+    "source/bol_south.csv": {
+      "bytes": 235996,
+      "sha256": "cabf7ac37c81a795b2e9bb0cc7eb390a05c195b30a77fd37c6e98a36da87db03"
+    },
+    "source/coverage.adql": {
+      "bytes": 388,
+      "sha256": "d89357aa384494c442ff47fe0746259ec7c0f3f407b7536d140947eb9a69df84"
+    },
+    "source/coverage.csv": {
+      "bytes": 220,
+      "sha256": "86dfa2fa698b77f687ae67ce7f0acf4e6ae264f3e164e6c0b5b5c4f8fd238f94"
+    },
+    "source/het_latest.adql": {
+      "bytes": 373,
+      "sha256": "ec4924ab4044750f8ad3623881f5c80362152f3cce4c55a927e097ff0ec2beb8"
+    },
+    "source/het_latest.csv": {
+      "bytes": 222015,
+      "sha256": "fa1e9b0e609190d434fef39be3300d91c240f2c19a90447c370b49bf7de56990"
+    },
+    "source/het_south.adql": {
+      "bytes": 387,
+      "sha256": "060c4c990219854116297eede86b3a7d328e9fe9d50456e9922f097bed6b1dee"
+    },
+    "source/het_south.csv": {
+      "bytes": 221818,
+      "sha256": "9590036ffe4f6ccde9e73f8c2b842ace77c12a9d0f4f7dc86d02dcb1ebfb382e"
+    },
+    "source/het_spectral.adql": {
+      "bytes": 447,
+      "sha256": "63b79e2300283894264eeeed5726463e3a883ebb9509d952a3e65db5613c87a4"
+    },
+    "source/het_spectral.csv": {
+      "bytes": 257317,
+      "sha256": "dad63a26e9522edc998175e55642b20096d916ef792a0d9ae07a20a86676b362"
+    },
+    "source/historical.adql": {
+      "bytes": 375,
+      "sha256": "213d7e12b11817d2da975e684873af043870b1733ad965e2ddf5a08d3c981b40"
+    },
+    "source/historical.csv": {
+      "bytes": 229780,
+      "sha256": "2db02e6ae37f2ac52ed3eb8532363cb849d1b2fdc4957481ae34c039c930a1ee"
+    },
+    "source/quicklook_counts.adql": {
+      "bytes": 155,
+      "sha256": "b6ce70f8d42e9cd3b8c895482b888507201e4be6675bff77e7750d580fec687b"
+    },
+    "source/quicklook_counts.csv": {
+      "bytes": 238,
+      "sha256": "198675b7349e19da100fd493593d543b835e3f25add01bf4448280e0b045b074"
+    },
+    "source/raw_count.adql": {
+      "bytes": 114,
+      "sha256": "5ada779e8e0427400e00ce9dd9b55239edbf1e0b794ab51c511828b83f801cb0"
+    },
+    "source/raw_count.csv": {
+      "bytes": 9,
+      "sha256": "0a86c133125f24566d795231b863428ed03f1636990cb4e55005084e9c6df49c"
+    },
+    "source/schema.adql": {
+      "bytes": 97,
+      "sha256": "69b9fc29e1a89b71f69d91448db60227c511bb5d0027f688cd971baa47576693"
+    },
+    "source/schema.csv": {
+      "bytes": 9017,
+      "sha256": "5654d413dd2c9e085e6075307fced67f9d8a589538c6b0cdb4368b796cb457d4"
+    }
+  }
+}

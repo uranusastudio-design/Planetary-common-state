@@ -1,0 +1,59 @@
+column_name,datatype,unit,description
+access_estsize,long,kbyte,"Estimated size of the downloaded file in kilo bytes. It is only ""estimated"" as in general, FITS headers can be patched at download time, making the file size varying with time."
+access_url,char,,"A direct URL for downloading the raw data file. If the file is under a proprietary period, access is restricted to authenticated users with the necessary permissions."
+bwid,float,GHz,Bandwidth [GHz]. Originating from FITS keyword: BWID.
+channels,int,,Number of spec channels for this BASEBAND. Originating from FITS keyword: CHANNELS.
+datalink_url,char,,"A URL that can be used to find the access points of the raw file itself, as well as all its related files. Related files include the calibration files necessary to reduce a science raw frame (see calSelector entries) and, if available, a list of calibrated product(s) generated from it."
+date_obs,char,,"A string (varchar, not  a datetime) representing the date and time of exposure start (International Atomic Time - TAI). It can be used to match (also using SQL wild cards) the string expressed as ISO 8601 compliant date-time format 'YYYY-MM-DDTHH:MM:SS(.sss..)', with a 'T' separating the date and time (e.g., 2000-01-01T00:00:00). Not being a datetime field, date functions like ESO_DATEADD_SEC cannot be used on this column, for that use exp_start instead. Originating from FITS keyword: DATE-OBS."
+dec,double,deg,Declination of the pointing (FK5). Expressed in degrees. Originating from FITS keyword: DEC.
+dp_cat,char,,Data product category for the observation. Originating from FITS keyword: HIERARCH ESO DPR CATG.
+dp_id,char,,Primary unique identifier for the ESO archive file.
+dp_tech,char,,Observation technique or methodology employed. Originating from FITS keyword: HIERARCH ESO DPR TECH.
+dp_type,char,,"Type of observation, categorized by predefined classes for each instrument. Originating from FITS keyword: HIERARCH ESO DPR TYPE."
+ecl_lat,double,deg,Ecliptic latitude of the observation. Expressed in degrees.
+ecl_lon,double,deg,Ecliptic longitude of the observation. Expressed in degrees.
+exp_start,char,,"Date and time of exposure start (International Atomic Time - TAI). Expressed as ISO 8601 compliant date-time format 'YYYY-MM-DDTHH:MM:SS(.sss)Z', with a 'T' separating the date and time (e.g., 2000-01-01T00:00:00.000Z). With xtype = timestamp, and as such is a properly formatted, queryable time field. Originating from FITS keyword: MJD-OBS."
+exposure,float,s,Total exposure time for the observation. Expressed in seconds.
+exptime,float,s,"Integration time for a single observation. In infrared instruments (except VIRCAM), this corresponds to det_dit, since the counts of a single raw frame are averaged over det_ndit subintegrations. In all other instruments, this is the total integration time. Expressed in seconds. Originating from FITS keyword: EXPTIME."
+febe,char,,Frontend-backend detector combination. Originating from FITS keyword: FEBE.
+freq,float,GHz,Frequency [GHz]. Originating from FITS keyword: FREQ.
+freqres,float,,Frequency resolution. Originating from FITS keyword: FREQRES.
+gal_lat,double,deg,Galactic latitude of the pointing (derived from ra/dec columns). Expressed in degrees.
+gal_lon,double,deg,Galactic longitude of the pointing (derived from ra/dec columns). Expressed in degrees.
+instrument,char,,"Type of the instrument (APEXHET = heterodynes, APEXBOL =  bolometers). Originating from FITS keyword: INSTRUME."
+lambda_max,double,nm,"Maximum wavelength of the overall transmission curve (filter/grating/grism + detector + optics), expressed in nanometers; currently available only for images. Note: a constraint on this field limits the search to imaging data only."
+lambda_min,double,nm,"Minimum wavelength of the overall transmission curve (filter/grating/grism + detector + optics), expressed in nanometers; currently available only for images. Note: a constraint on this field limits the search to imaging data only."
+last_mod_date,char,,"Datetime value when the record was either published or last modified (UTC). Typical use case: last_mod_date > 'X' will find any data that have been published, or that have been modified, since date X. Wild cards are not permitted on a datetime column (xtype=timestamp). Expressed as ISO 8601 compliant date-time format 'YYYY-MM-DDTHH:MM:SS(.sss)'."
+line,char,,Line name. Originating from FITS keyword: LINE.
+lst,float,s,"Local Sidereal Time at the start of the observation, expressed in seconds since sidereal midnight. Originating from FITS keyword: LST."
+mjd_obs,double,d,Modified Julian Date (MJD) of the start of the observations (in International Atomic Time - TAI). Originating from FITS keyword: MJD-OBS.
+npols,int,,Number of polarisations. Originating from FITS keyword: NPOLS.
+nsubs,short,,Number of subscans in this scan. Originating from FITS keyword: NSUBS.
+ob_id,int,,Unique identifier for this observation block. Originating from FITS keyword: HIERARCH ESO OBS ID.
+object,char,,"Identifier or name of the target observed. It is either the target designation (as given by the astronomer) for science exposures, or the exposure type for non-science frames (e.g. FLAT,LAMP). Originating from FITS keyword: OBJECT."
+observer_initials,char,,Observer and operator initials. Originating from FITS keyword: OBSID.
+observing_mode,char,,"Observation mode, indicating whether the observation was executed in 'Service' or 'Visitor' mode."
+origfile,char,,Name of the original file. Originating from FITS keyword: ORIGFILE.
+period,int,,"ESO cycle of proposal is based on semester called periods; e.g., period 113 covers the semeser 1 April 2024 - 30 September 2024."
+pi_coi,char,,Names of the Principal Investigator (PI) and Co-Investigator(s) associated with the observation.
+prog_id,char,,Identifier for the ESO observing program linked to the observation. Originating from FITS keyword: HIERARCH ESO OBS PROG ID.
+prog_title,char,,Title of the ESO observing program.
+prog_type,char,,"Program Type, indicating whether the ESO observing program was a 'Normal', 'GTO' (Guaranteed Time Observations), 'DDT' (Director's Discretionary Time), 'ToO' (Target of Opportunity), 'Large', 'Short', 'Calibration' or 'Monitoring' program."
+project_id,char,,"Identifier for the APEX project ID of the form: I-T[P]PP.C-NNNNR-YYYY where I: a letter for the APEX partner institute (M, E, O, or C), T: the proposal type,[P]PP: 3 digits (from period 100 on) or 2 digits (until period 99) indicating the observing period, C: science category (for ESO), or simply 'F' (for the other APEX partners), NNNN: the 4-digit project number, R: the run letter (which is used by ESO, Sweden, and Chile. For MPI it is usually 'A'), YYYY: the year. Originating from FITS keyword: PROJID"
+ra,double,deg,Right Ascension of the pointing (FK5). Expressed in degrees. Originating from FITS keyword: RA.
+release_date,char,,"Public release date of the data after the proprietary period. Expressed as ISO 8601 compliant date-time format 'YYYY-MM-DDTHH:MM:SS(.sss)', with a 'T' separating the date and time (e.g., 2000-01-01T00:00:00.000)."
+restfreq,float,Hz,[Hz] Rest frequency of line. Originating from FITS keyword: RESTFREQ.
+s_region,char,,"The s_region parameter defines the spatial region of an observation. For example, a query can retrieve all records within a 1-degree radius around a given RA and Dec in a particular table (e.g. ist.amber) - SELECT * FROM ist.amber WHERE CONTAINS(s_region, CIRCLE('', 56.3, 20, 1)) = 1. The output provides the spatial coordinates of the raw dataset as POSITION (RA, Dec). Since raw data footprints are not available, this serves as a reference for the observation's position."
+scangeom,char,,Scan geometry. Originating from FITS keyword: SCANGEOM.
+scanmode,char,,Mapping mode. Originating from FITS keyword: SCANMODE.
+scannum,int,,Scan number. Originating from FITS keyword: SCANNUM.
+scantype,char,,Scan astronomical type. Originating from FITS keyword: SCANTYPE.
+skyfreq,float,Hz,[Hz] Sky frequency at the center of the baseband. Originating from FITS keyword: SKYFREQ.
+tel_airm_end,float,,Airmass value at the end of the observation. Originating from FITS keyword: HIERARCH ESO TEL AIRM END.
+tel_airm_start,float,,Airmass value at the start of the observation. Originating from FITS keyword: HIERARCH ESO TEL AIRM START.
+tel_alt,float,deg,Telescope altitude angle at the start of the observation. Expressed in degrees. Originating from FITS keyword: HIERARCH ESO TEL ALT.
+tel_az,float,deg,"Telescope azimuth angle at the start of the observation. Expressed in degrees (0° = South, 90° = West). Originating from FITS keyword: HIERARCH ESO TEL AZ."
+telescope,char,,Identifier and/or name of the telescope used for the observation. Originating from FITS keyword: TELESCOP.
+wobcycle,float,s,[s] Wobbler period. Originating from FITS keyword: WOBCYCLE.
+wobthrow,float,deg,[deg] Wobbler throw. Originating from FITS keyword: WOBTHROW.
+wobused,char,,Wobbler used?. Originating from FITS keyword: WOBUSED.

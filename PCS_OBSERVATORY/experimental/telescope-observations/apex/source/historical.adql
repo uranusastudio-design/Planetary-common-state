@@ -1,0 +1,1 @@
+SELECT TOP 1000 dp_id,instrument,febe,object,project_id,prog_id,date_obs,release_date,ra,dec,exposure,dp_type,dp_tech,scannum,line,freq,restfreq,skyfreq,bwid,freqres,channels,npols,lambda_min,lambda_max FROM ist.apex WHERE telescope='APEX-12m' AND dp_cat='SCIENCE' AND release_date < '2027-01-02' AND date_obs < '2010-01-01' ORDER BY date_obs ASC,dp_id,febe,restfreq,skyfreq
