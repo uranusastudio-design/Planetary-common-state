@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ASKAP RACS-low2 · PCS</title><link rel="stylesheet" href="./atlas.css"></head>
+<body>
+<header><a id="back" data-t="back" href="../index.html">← 望遠鏡觀測室</a><span>PCS / DEEP SPACE</span><label class="lang"><span data-t="language">語言</span><select id="language"><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label></header>
+<main>
+<div class="heading"><div><h1 data-t="title">ASKAP 射電星圖</h1><p>RACS-low2 DR1 · 887.5 MHz · J2000</p></div><span id="status" data-t="candidate" class="status">本地候選版 · 關聯待核對</span></div>
+<section class="stats" aria-label="Catalogue record counts"><div><strong id="n-source">—</strong><span data-t="source">Stokes I 射電源</span></div><div><strong id="n-component">—</strong><span data-t="component">高斯成分</span></div><div><strong id="n-v">—</strong><span data-t="stokes_v">Stokes V 檢出紀錄</span></div></section>
+<div class="layout">
+<section class="panel sky">
+<div class="toolbar"><h2 data-t="sky">全天角座標</h2><label><span data-t="layer">圖層</span> <select id="layer"><option value="source" data-t="source">Stokes I 射電源</option><option value="component" data-t="component">高斯成分</option><option value="stokes_v" data-t="stokes_v">Stokes V 檢出紀錄</option></select></label></div>
+<canvas id="map" width="1100" height="570" tabindex="0" aria-label="J2000 angular sky map"></canvas>
+<div class="legend"><span data-t="low">少</span><div class="gradient"></div><span data-t="high">多</span><span id="scale"></span></div>
+<p class="note" data-t="cell_note">1° × 1° 網格紀錄數，對數色階；非等面積密度。空白不表示沒有天體或已確認未觀測。</p>
+<div id="cell" class="cell" aria-live="polite"><span data-t="select_cell">選取網格或使用座標搜尋。</span></div>
+</section>
+<section class="panel search"><h2 data-t="query">來源查詢</h2>
+<form id="query-form">
+<label><span data-t="catalogue">星表</span><select id="kind"><option value="source" data-t="source">Stokes I 射電源</option><option value="component" data-t="component">高斯成分</option><option value="stokes_v" data-t="stokes_v">Stokes V 檢出紀錄</option></select></label>
+<label><span data-t="mode">方式</span><select id="mode"><option value="exact" data-t="exact">精確 ID／名稱</option><option value="cone" data-t="cone">圓錐座標搜尋</option></select></label>
+<div id="exact-fields"><label><span data-t="field">欄位</span><select id="field"></select></label><label><span data-t="value">識別碼／名稱</span><input id="value" placeholder="RACS_0000+12_127" maxlength="160" autocomplete="off"></label></div>
+<div id="cone-fields" hidden><div class="coords"><label>RA (°)<input id="ra" type="number" min="0" max="359.999999" step="any" value="4.136804"></label><label>Dec (°)<input id="dec" type="number" min="-90" max="90" step="any" value="12.52185"></label></div><label><span data-t="radius">半徑（°）</span><input id="radius" type="number" min="0.000001" max="5" step="any" value="0.1"></label></div>
+<div class="actions"><button type="submit" data-t="search">搜尋</button><button id="sample" type="button" class="secondary" data-t="sample">試查實際紀錄</button></div>
+</form>
+<p id="query-state" role="status" class="note" data-t="query_ready">查詢 CASDA 即時星表；全天圖層為固定快照。</p>
+<p id="query-provenance" class="note" hidden></p>
+<div id="results"></div>
+</section></div>
+<section class="panel record" id="detail" hidden><div class="toolbar"><h2 data-t="record">觀測紀錄</h2><button class="secondary" id="download" data-t="export">匯出紀錄 JSON</button></div><h3 id="record-name"></h3><p id="record-qc" class="warning"></p><dl id="measurements"></dl><details><summary data-t="all_columns">所有原始欄位與單位</summary><div id="raw-fields"></div></details></section>
+<section class="panel provenance"><h2 data-t="provenance">資料來源與科學限制</h2><p id="attribution"></p><div class="links"><a href="https://doi.org/10.25919/m8t2-b486" target="_blank" rel="noopener">CSIRO dataset DOI</a><a href="https://doi.org/10.1017/pasa.2026.10225" target="_blank" rel="noopener">RACS VIII</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div><p id="qc-summary" class="warning"></p><p data-t="limits">紀錄不是不同天體的總數。成分關聯待原團隊釐清；保留原始值，不合併或推測物理距離。Stokes V 含候選關聯及可能洩漏。時間欄 scan_start_mjd 的原始單位 yr 待釐清。</p><p data-t="localonly" class="note">本頁僅為本地候選版本；正式站查詢服務尚未部署。</p></section>
+</main><script type="module" src="./atlas.js"></script></body></html>

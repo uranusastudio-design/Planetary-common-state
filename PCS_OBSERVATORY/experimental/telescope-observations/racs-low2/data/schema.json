@@ -1,0 +1,536 @@
+{
+  "stokes_v": {
+    "source_association": {
+      "unit": "",
+      "description": "Astrophysical source associated with the Stokes V source."
+    },
+    "source_type": {
+      "unit": "",
+      "description": "Basic source type - &apos;?&apos; indicates a probable type."
+    },
+    "e_peak_vi_upper": {
+      "unit": "",
+      "description": "Upper uncertainty in the absolute fractional circular\npolarization."
+    },
+    "e_peak_vi_lower": {
+      "unit": "",
+      "description": "Lower uncertainty in the absolute fractional circular\npolarization."
+    },
+    "leakage": {
+      "unit": "",
+      "description": "Estimate of the absolute Stokes I leakage into V."
+    },
+    "source_separation": {
+      "unit": "arcsec",
+      "description": "Angular separation from astrophysical source."
+    },
+    "search_radius": {
+      "unit": "arcsec",
+      "description": "Initial database search radius."
+    },
+    "field_id": {
+      "unit": "",
+      "description": "Field name: RACS_HHMM+/-DD."
+    },
+    "name": {
+      "unit": "",
+      "description": "Source name:  RACS-LOW2 JHHMMSS+/-DDMMSS."
+    },
+    "source_id": {
+      "unit": "",
+      "description": "Unique source identifier."
+    },
+    "s_code": {
+      "unit": "",
+      "description": "Source structure classification by PyBDSF."
+    },
+    "ra": {
+      "unit": "deg",
+      "description": "J2000 right ascension of the source."
+    },
+    "dec": {
+      "unit": "deg",
+      "description": "J2000 declination of the source."
+    },
+    "id": {
+      "unit": "",
+      "description": "Primary key"
+    },
+    "catalogue_id": {
+      "unit": "",
+      "description": "Catalogue identifier"
+    },
+    "dec_corr": {
+      "unit": "deg",
+      "description": "J2000 declination after declination-dependent correction."
+    },
+    "e_ra": {
+      "unit": "deg",
+      "description": "Uncertainty on right ascension from fitting the source position."
+    },
+    "e_dec": {
+      "unit": "deg",
+      "description": "Uncertainty on declination from fitting the source position."
+    },
+    "e_dec_corr": {
+      "unit": "deg",
+      "description": "Uncertainty on corrected declination from fitting."
+    },
+    "total_flux": {
+      "unit": "mJy",
+      "description": "Total flux density of the source."
+    },
+    "e_total_flux_pybdsf": {
+      "unit": "mJy",
+      "description": "Uncertainty in the total flux density from PyBDSF fitting."
+    },
+    "e_total_flux": {
+      "unit": "mJy",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor total flux density."
+    },
+    "peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Peak flux density of the source."
+    },
+    "e_peak_flux_pybdsf": {
+      "unit": "mJy.beam-1",
+      "description": "Uncertainty in the peak flux density from PyBDSF fitting."
+    },
+    "e_peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor peak flux density."
+    },
+    "maj_axis": {
+      "unit": "arcsec",
+      "description": "Size of the major axis of the source."
+    },
+    "min_axis": {
+      "unit": "arcsec",
+      "description": "Size of the minor axis of the source."
+    },
+    "pa": {
+      "unit": "deg",
+      "description": "Position angle of the source, east of north."
+    },
+    "e_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source major axis."
+    },
+    "e_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source minor axis."
+    },
+    "e_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the source PA."
+    },
+    "dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source major axis."
+    },
+    "dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source minor axis."
+    },
+    "dc_pa": {
+      "unit": "deg",
+      "description": "Deconvolved source PA."
+    },
+    "e_dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source major axis."
+    },
+    "e_dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source minor axis."
+    },
+    "e_dc_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the deconvolved source PA."
+    },
+    "noise": {
+      "unit": "mJy.beam-1",
+      "description": "Local estimate of the root-mean-square noise."
+    },
+    "tile_l": {
+      "unit": "deg",
+      "description": "Direction cosine l of the source with respect to the image\ncentre."
+    },
+    "tile_m": {
+      "unit": "deg",
+      "description": "Direction cosine m of the source with respect to the image\ncentre."
+    },
+    "tile_sep": {
+      "unit": "deg",
+      "description": "Angular separation from the image centre."
+    },
+    "gal_lon": {
+      "unit": "deg",
+      "description": "Galactic longitude of the source."
+    },
+    "gal_lat": {
+      "unit": "deg",
+      "description": "Galactic latitude of the source."
+    },
+    "psf_maj": {
+      "unit": "arcsec",
+      "description": "Major axis FWHM of the PSF for the image."
+    },
+    "psf_min": {
+      "unit": "arcsec",
+      "description": "Minor axis FWHM of the PSF for the image."
+    },
+    "psf_pa": {
+      "unit": "deg",
+      "description": "PA of the PSF for the image."
+    },
+    "n_gaussians": {
+      "unit": "",
+      "description": "Number of Gaussian components comprising the source."
+    },
+    "flag": {
+      "unit": "",
+      "description": "Source type flag. 0 == unresolved, 1 == resolved, 2 == spurious."
+    },
+    "scan_start_mjd": {
+      "unit": "yr",
+      "description": "Observation start time in MJD."
+    },
+    "scan_length": {
+      "unit": "s",
+      "description": "Observation length."
+    },
+    "sbid": {
+      "unit": "",
+      "description": "Scheduling block ID ."
+    },
+    "peak_flux_v": {
+      "unit": "mJy.beam-1",
+      "description": "Stokes V peak flux density of the source."
+    },
+    "noise_v": {
+      "unit": "mJy.beam-1",
+      "description": "Stokes V local rms noise estimate."
+    },
+    "peak_vi": {
+      "unit": "",
+      "description": "Fractional circular polarization based on peak flux densities."
+    },
+    "e_peak_vi": {
+      "unit": "",
+      "description": "Uncertainty in the fractional circular polarization."
+    }
+  },
+  "source": {
+    "name": {
+      "unit": "",
+      "description": "Source name following IAU source name convention: RACS-LOW2\nJHHMMSS.S+/-DDMMSS."
+    },
+    "source_id": {
+      "unit": "",
+      "description": "Unique identifier based on the field the source is located in and\nthe index assigned by PyBDSF."
+    },
+    "field_id": {
+      "unit": "",
+      "description": "Field name: RACS_HHMM+/-DD."
+    },
+    "ra": {
+      "unit": "deg",
+      "description": "J2000 right ascension of the source."
+    },
+    "dec": {
+      "unit": "deg",
+      "description": "J2000 declination of the source."
+    },
+    "s_code": {
+      "unit": "",
+      "description": "Source structure classification by PyBDSF."
+    },
+    "id": {
+      "unit": "",
+      "description": "Primary key"
+    },
+    "catalogue_id": {
+      "unit": "",
+      "description": "Catalogue identifier"
+    },
+    "dec_corr": {
+      "unit": "deg",
+      "description": "J2000 declination of the source after declination-dependent\noffsets applied."
+    },
+    "e_ra": {
+      "unit": "deg",
+      "description": "Uncertainty on right ascension from fitting the source position."
+    },
+    "e_dec": {
+      "unit": "deg",
+      "description": "Uncertainty on declination from fitting the source position."
+    },
+    "e_dec_corr": {
+      "unit": "deg",
+      "description": "Uncertainty on corrected declination from fitting."
+    },
+    "total_flux": {
+      "unit": "mJy",
+      "description": "Total flux density of the source."
+    },
+    "e_total_flux_pybdsf": {
+      "unit": "mJy",
+      "description": "Uncertainty in the total flux density from PyBDSF fitting."
+    },
+    "e_total_flux": {
+      "unit": "mJy",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor total flux density."
+    },
+    "peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Peak flux density of the source."
+    },
+    "e_peak_flux_pybdsf": {
+      "unit": "mJy.beam-1",
+      "description": "Uncertainty in the peak flux density from PyBDSF fitting."
+    },
+    "e_peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor peak flux density."
+    },
+    "maj_axis": {
+      "unit": "arcsec",
+      "description": "Size of the major axis of the source."
+    },
+    "min_axis": {
+      "unit": "arcsec",
+      "description": "Size of the minor axis of the source."
+    },
+    "pa": {
+      "unit": "deg",
+      "description": "Position angle of the source, east of north."
+    },
+    "e_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source major axis."
+    },
+    "e_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source minor axis."
+    },
+    "e_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the source PA."
+    },
+    "dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source major axis."
+    },
+    "dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source minor axis."
+    },
+    "dc_pa": {
+      "unit": "deg",
+      "description": "Deconvolved source PA."
+    },
+    "e_dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source major axis."
+    },
+    "e_dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source minor axis."
+    },
+    "e_dc_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the deconvolved source PA."
+    },
+    "noise": {
+      "unit": "mJy.beam-1",
+      "description": "Local estimate of the root-mean-square noise."
+    },
+    "tile_l": {
+      "unit": "deg",
+      "description": "Direction cosine l of the source with respect to the field\ncentre."
+    },
+    "tile_m": {
+      "unit": "deg",
+      "description": "Direction cosine m of the source with respect to the field\ncentre."
+    },
+    "tile_sep": {
+      "unit": "deg",
+      "description": "Angular separation from the field centre."
+    },
+    "psf_maj": {
+      "unit": "arcsec",
+      "description": "Major axis FWHM of the PSF for the field."
+    },
+    "psf_min": {
+      "unit": "arcsec",
+      "description": "Minor axis FWHM of the PSF for the field."
+    },
+    "psf_pa": {
+      "unit": "deg",
+      "description": "PA of the PSF for the field."
+    },
+    "n_gaussians": {
+      "unit": "",
+      "description": "Number of Gaussian components comprising the source."
+    },
+    "flag": {
+      "unit": "",
+      "description": "Source type flag. 0 == unresolved, 1 == resolved, 2 == spurious."
+    }
+  },
+  "component": {
+    "gaussian_id": {
+      "unit": "",
+      "description": "Unique identifier based on the field the component is located in\nand the index assigned by PyBDSF."
+    },
+    "source_id": {
+      "unit": "",
+      "description": "Unique identifier based on the field the source is located in and\nthe index assigned by PyBDSF."
+    },
+    "field_id": {
+      "unit": "",
+      "description": "Field name: RACS_HHMM+/-DD."
+    },
+    "ra": {
+      "unit": "deg",
+      "description": "J2000 right ascension of the source."
+    },
+    "dec": {
+      "unit": "deg",
+      "description": "J2000 declination of the source."
+    },
+    "dc_pa": {
+      "unit": "deg",
+      "description": "Deconvolved source PA."
+    },
+    "s_code": {
+      "unit": "",
+      "description": "Source structure classification by PyBDSF."
+    },
+    "id": {
+      "unit": "",
+      "description": "Primary key"
+    },
+    "catalogue_id": {
+      "unit": "",
+      "description": "Catalogue identifier"
+    },
+    "dec_corr": {
+      "unit": "deg",
+      "description": "J2000 declination of the source after declination-dependent\noffsets applied."
+    },
+    "e_ra": {
+      "unit": "deg",
+      "description": "Uncertainty on right ascension from fitting the source position."
+    },
+    "e_dec": {
+      "unit": "deg",
+      "description": "Uncertainty on declination from fitting the source position."
+    },
+    "e_dec_corr": {
+      "unit": "deg",
+      "description": "Uncertainty on corrected declination from fitting."
+    },
+    "total_flux": {
+      "unit": "mJy",
+      "description": "Total flux density of the source."
+    },
+    "e_total_flux_pybdsf": {
+      "unit": "mJy",
+      "description": "Uncertainty in the total flux density from PyBDSF fitting."
+    },
+    "e_total_flux": {
+      "unit": "mJy",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor total flux density."
+    },
+    "peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Peak flux density of the source."
+    },
+    "e_peak_flux_pybdsf": {
+      "unit": "mJy.beam-1",
+      "description": "Uncertainty in the peak flux density from PyBDSF fitting."
+    },
+    "e_peak_flux": {
+      "unit": "mJy.beam-1",
+      "description": "Quadrature sum of the brightness scale and PyBDSF uncertainties\nfor peak flux density."
+    },
+    "maj_axis": {
+      "unit": "arcsec",
+      "description": "Size of the major axis of the source."
+    },
+    "min_axis": {
+      "unit": "arcsec",
+      "description": "Size of the minor axis of the source."
+    },
+    "pa": {
+      "unit": "deg",
+      "description": "Position angle of the source, east of north."
+    },
+    "e_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source major axis."
+    },
+    "e_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the source minor axis."
+    },
+    "e_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the source PA."
+    },
+    "dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source major axis."
+    },
+    "dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Deconvolved source minor axis."
+    },
+    "e_dc_maj_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source major axis."
+    },
+    "e_dc_min_axis": {
+      "unit": "arcsec",
+      "description": "Uncertainty in the deconvolved source minor axis."
+    },
+    "e_dc_pa": {
+      "unit": "deg",
+      "description": "Uncertainty in the deconvolved source PA."
+    },
+    "noise": {
+      "unit": "mJy.beam-1",
+      "description": "Local estimate of the root-mean-square noise."
+    },
+    "tile_l": {
+      "unit": "deg",
+      "description": "Direction cosine l of the source with respect to the field\ncentre."
+    },
+    "tile_m": {
+      "unit": "deg",
+      "description": "Direction cosine m of the source with respect to the field\ncentre."
+    },
+    "tile_sep": {
+      "unit": "deg",
+      "description": "Angular separation from the field centre."
+    },
+    "psf_maj": {
+      "unit": "arcsec",
+      "description": "Major axis FWHM of the PSF for the field."
+    },
+    "psf_min": {
+      "unit": "arcsec",
+      "description": "Minor axis FWHM of the PSF for the field."
+    },
+    "psf_pa": {
+      "unit": "deg",
+      "description": "PA of the PSF for the field."
+    },
+    "flag": {
+      "unit": "",
+      "description": "Source type flag. 0 == unresolved, 1 == resolved, 2 == spurious."
+    }
+  }
+}
