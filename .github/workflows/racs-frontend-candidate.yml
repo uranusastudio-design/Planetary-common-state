@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 4
+          fetch-depth: 5
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
@@ -18,6 +18,7 @@ jobs:
         run: |
           node --check PCS_OBSERVATORY/experimental/telescope-observations/racs-low2/atlas.js
           node --test PCS_OBSERVATORY/racs-low2-observation.test.mjs
+          git fetch --depth=1 origin c6d87faa078192ac7175379fc556fc29d02e9ea7
           python scripts/verify-cartography-freeze.py
       - name: Compare exact candidate and baseline full Observatory regression
         shell: bash
