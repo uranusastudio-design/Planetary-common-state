@@ -11,7 +11,7 @@ const keys='title scope files archiveRows snapshotRows map mapNote dataset snaps
 let lang=new URL(location.href).searchParams.get('lang')||'zh-TW';if(!labels[lang])lang='zh-TW';
 const T=k=>labels[lang][keys.indexOf(k)]||'';
 let snapshot=D.rows.map(C.validate),active=[],page=0,selected=null,message='',truncated=false,when='',request=0,controller=null,pending=false;
-function trans(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});document.querySelector('header a').href='../?lang='+encodeURIComponent(lang);$('lang').value=lang;render()}
+function trans(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T(e.dataset.t)});document.querySelector('header a').href='../?lang='+encodeURIComponent(lang);$('lang').value=lang;const a=$('calibratedLink');if(a){a.href='calibrated/catalogue.html?lang='+encodeURIComponent(lang);a.textContent={'zh-TW':'APEX 校準光譜產品索引','en':'APEX calibrated spectral products','ja':'APEX 較正済みスペクトル製品','ko':'APEX 보정 스펙트럼 제품'}[lang]}render()}
 function filtered(){return snapshot.filter(r=>$('instrument').value==='all'||r[1]===$('instrument').value)}
 function cancel(){request++;if(controller)controller.abort();controller=null;pending=false;$('submit').disabled=false}
 function clearDetail(){selected=null;$('detail').hidden=true}

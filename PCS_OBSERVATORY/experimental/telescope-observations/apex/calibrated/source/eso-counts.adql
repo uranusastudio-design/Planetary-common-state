@@ -1,0 +1,1 @@
+SELECT dataproduct_type,obs_collection,COUNT(*) AS n FROM ivoa.ObsCore WHERE facility_name='APEX-12m' AND obs_release_date < '2027-01-02' AND dataproduct_type IN ('spectrum','cube') GROUP BY dataproduct_type,obs_collection

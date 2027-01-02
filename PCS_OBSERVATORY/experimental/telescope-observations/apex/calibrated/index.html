@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCS · APEX calibrated spectra (local preview)</title><link rel="stylesheet" href="preview.css"></head>
+<body><header><a href="../">PCS / DEEP SPACE / APEX</a><select id="lang" aria-label="Language"><option>zh-TW</option><option>en</option><option>ja</option><option>ko</option></select></header>
+<main>
+<p class="status" data-t="status">DS-SOUTH-09B · 限定像素樣本 · 頻段內極端值待核對</p>
+<h1 data-t="title">Orion 獵戶座校準光譜</h1>
+<p data-t="scope">一份 ESO 公開 CONCERTO 光譜立方體的六個固定像素。不是完整的 APEX 星表。</p>
+<div class="metrics"><div><b>360 × 360 × 103</b><span data-t="shape">原始立方體尺寸（x × y × 頻率）</span></div><div><b>60 / 103</b><span data-t="channels">公布頻段內的通道</span></div><div><b>130–310 GHz</b><span data-t="band">研究團隊公布頻段</span></div></div>
+<section><h2 data-t="explore">選擇觀測像素</h2><div class="controls"><label for="pixel" data-t="pixel">原始 FITS 像素（從 0 開始）</label><select id="pixel"></select><p id="coords" class="mono"></p></div>
+<p data-t="chartNote">頻譜為亮度溫度（K），線段為原始 RMSE；未重校準。缺值不連線。原始檔其他頻段保留於 JSON。</p>
+<canvas id="plot" aria-label="Spectrum with RMSE, frequency in GHz and brightness temperature in K"></canvas><p id="result" role="status"></p>
+<details><summary data-t="table">查看原始通道及誤差</summary><div class="table"><table><thead><tr><th>#</th><th>GHz</th><th>K</th><th>RMSE K</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+<section><h2 data-t="quality">資料品質與範圍</h2>
+<p data-t="warning">原始立方體存在大範圍缺值及極端值，包含公布頻段內；有限數值不代表科學品質合格。預覽只用固定樣本像素，不進行天體分類或譜線識別。</p>
+<div class="table"><table><thead><tr><th data-t="subset">範圍</th><th data-t="total">總數</th><th data-t="finite">有限</th><th data-t="missing">缺值</th></tr></thead><tbody><tr><td data-t="all">全部通道</td><td>13,348,800</td><td>5,781,494</td><td>7,567,306</td></tr><tr><td>130–310 GHz</td><td>7,776,000</td><td>3,812,135</td><td>3,963,865</td></tr></tbody></table></div>
+<p data-t="err">原始 STAT_EXT 是 RMSE（K），沒有將 FITS FLUXERR=0.15 的整體通量不確定度合併進 RMSE。</p>
+</section><section><h2 data-t="source">科學來源與授權</h2>
+<p class="mono">ADP.2025-10-10T09:56:12.681 · CONCERTO / APEX-12m · ESO 110.23NK · FITS PROG_ID 0110.C-4194(A)</p><p>Désert et al. (2025), A&amp;A, 701, A210. Based on data obtained from the ESO Science Archive Facility with DOI: <a href="https://doi.org/10.18727/archive/103">10.18727/archive/103</a>.</p>
+<p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.eso.org/rm/api/v1/public/releaseDescriptions/239" data-t="release">ESO 正式說明</a> · <a href="https://dataportal.eso.org/dataPortal/file/ADP.2025-10-10T09:56:12.681" data-t="original">原始 FITS（106.8 MB）</a> · <a href="data/orion.json" data-t="json">樣本 / SHA-256 / 品質 JSON</a></p>
+<p><a href="source/ADP.2025-10-10T09:56:12.681.HDU0.header.fits">HDU 0 header</a> · <a href="source/ADP.2025-10-10T09:56:12.681.HDU1.header.fits">HDU 1 header</a> · <a href="source/ADP.2025-10-10T09:56:12.681.HDU2.header.fits">HDU 2 header</a></p><p data-t="processing">PCS 僅讀取原始 FITS、轉換 WCS、選取像素及把 NaN 轉為 null，未修改校準數值。</p>
+</section></main><script src="data/orion.js"></script><script src="preview.js"></script></body></html>
